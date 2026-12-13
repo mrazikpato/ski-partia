@@ -83,20 +83,19 @@
     <h3 style="margin-top:0">2. Nastav ju jedným ťuknutím</h3>
     <label>Tvoje meno (vidia ho ostatní)</label>
     <input type="text" id="nameIn" maxlength="20" placeholder="napr. Paťo">
-    <div class="row" style="margin-top:12px">
-      <a class="btn" id="cfgLink" href="#">Nastaviť OwnTracks</a>
-    </div>
-    <p class="mut">V OwnTracks potvrď import, povoľ polohu <b>„Vždy“</b> (Always) a hore vľavo prepni režim na <b>Move</b>.</p>
-    <details>
-      <summary class="mut">Ak ťuknutie nefunguje, nastav ručne</summary>
-      <ol class="steps mut">
-        <li>OwnTracks → (i) → Settings → Mode: <b>HTTP</b></li>
-        <li>URL: <code id="manualUrl"></code></li>
-        <li>Authentication vypnúť, TrackerID: tvoje iniciály</li>
-        <li>Locator interval <b>120</b> s, Locator displacement <b>50</b> m</li>
-        <li>Na mape hore prepni režim na <b>Move</b></li>
-      </ol>
-    </details>
+    <label>Tvoja URL pre OwnTracks</label>
+    <code id="manualUrl" style="display:block;padding:10px"></code>
+    <div class="row" style="margin-top:8px"><button class="btn" id="copyUrl">Kopírovať URL</button></div>
+    <ol class="steps">
+      <li>OwnTracks → <b>(i)</b> vľavo hore → <b>Settings</b></li>
+      <li>Mode: <b>HTTP</b></li>
+      <li>URL: vlož skopírovanú URL</li>
+      <li>Authentication vypnúť, TrackerID: tvoje iniciály</li>
+      <li>Ak tam sú: Locator interval <b>120</b>, Locator displacement <b>50</b></li>
+      <li>Polohu pre OwnTracks povoľ na <b>„Vždy“</b> (Always)</li>
+      <li>Na mape hore prepni režim na <b>Move</b> a ťukni na tlačidlo odoslania polohy (šípka hore)</li>
+    </ol>
+    <p class="mut">Do pár sekúnd by si sa mal objaviť na Mape. <a href="#" id="cfgLink" style="color:var(--mut)">Automatické nastavenie</a> (len ak ho OwnTracks povoľuje).</p>
   </div>
   <div class="card">
     <h3 style="margin-top:0">3. Pošli odkaz partii</h3>
@@ -263,6 +262,7 @@ nameIn.oninput = updateCfg;
 nameIn.value = LS('name') || '';
 updateCfg();
 shareLink.value = location.href;
+copyUrl.onclick = async () => { if (!nameIn.value.trim()) { nameIn.focus(); return alert("Najprv zadaj meno."); } try { await navigator.clipboard.writeText(manualUrl.textContent); copyUrl.textContent = "Skopírované ✓"; } catch (e) { prompt("Skopíruj URL:", manualUrl.textContent); } };
 shareBtn.onclick = () => navigator.share ? navigator.share({ title: 'Ski partia Kals', url: location.href }) : (shareLink.select(), document.execCommand('copy'), alert('Skopírované'));
 
 // ---------- tabs ----------
