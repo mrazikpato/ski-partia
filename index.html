@@ -42,7 +42,7 @@
 <body>
 <header>
   <h1>⛷️ Ski partia · Kals</h1>
-  <small id="status">pripájam…</small>
+  <small id="statusEl">pripájam…</small>
 </header>
 <nav>
   <button data-tab="map" class="on">Mapa</button>
@@ -181,14 +181,15 @@ function analyze(pts) {
 }
 
 // ---------- ntfy subscription ----------
-let es, dirty = false;
+let es, dirty = false, online = false, nMsg = 0;
+function showStatus() { if (online) statusEl.textContent = 'online · ' + nMsg + ' polôh'; }
 function subscribe() {
   es?.close();
   es = new EventSource(`${NTFY}/${group}/sse?since=12h`);
-  es.onopen = () => status.textContent = 'online';
-  es.onerror = () => status.textContent = 'odpojené, skúšam znova…';
+  es.onopen = () => { online = true; showStatus(); };
+  es.onerror = () => { online = false; statusEl.textContent = 'odpojené, skúšam znova…'; };
   es.onmessage = ev => {
-    try { const e = JSON.parse(ev.data); addPoint(e.title, JSON.parse(e.message)); } catch (x) {}
+    try { const e = JSON.parse(ev.data); nMsg++; showStatus(); addPoint(e.title, JSON.parse(e.message)); } catch (x) {}
   };
 }
 setInterval(() => { if (dirty) { dirty = false; renderAll(); } }, 1000);
@@ -255,7 +256,7 @@ function updateCfg() {
   const tid = (name.normalize('NFD').replace(/[^A-Za-z]/g, '').slice(0, 2) || 'XX').toUpperCase();
   const cfg = { _type: 'configuration', mode: 3, url, auth: false, tid, monitoring: 2,
                 locatorInterval: 120, locatorDisplacement: 50, extendedData: true, ranging: false };
-  cfgLink.href = 'owntracks:///config?inline=' + btoa(unescape(encodeURIComponent(JSON.stringify(cfg))));
+  cfgLink.href = 'owntracks:///config?inline=' + encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(cfg)))));
 }
 cfgLink.onclick = e => { if (!nameIn.value.trim()) { e.preventDefault(); nameIn.focus(); alert('Najprv zadaj meno.'); } };
 nameIn.oninput = updateCfg;
